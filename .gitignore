@@ -1,0 +1,9 @@
+build/
+install/
+log/
+__pycache__/
+*.pyc
+.pytest_cache/
+mission_reports/
+*_report.png
+compare_strategies.png
