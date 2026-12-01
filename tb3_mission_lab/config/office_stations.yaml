@@ -1,0 +1,8 @@
+# world_builder 자동 생성 (office.txt). map 좌표 [m], yaw [deg]
+stations:
+  A: {x: -3.5, y: 2.5, yaw: 0.0}
+  B: {x: 4.0, y: 2.5, yaw: 0.0}
+  C: {x: -3.5, y: -3.0, yaw: 0.0}
+  D: {x: 4.0, y: -3.0, yaw: 0.0}
+  H: {x: -4.0, y: 0.0, yaw: 0.0}
+  L: {x: 0.5, y: 2.5, yaw: 0.0}

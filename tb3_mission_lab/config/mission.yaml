@@ -1,0 +1,31 @@
+# 사무실 배달 미션 설정 — 자유롭게 바꿔 가며 실험하세요.
+mission:
+  name: office_delivery
+  dock: H                    # 충전/대기 거점 (office_stations.yaml 의 키)
+  strategy: nearest          # fixed | nearest | priority | best
+  return_to_dock: true       # 모든 배달 후 충전소로 복귀
+  goal_timeout_s: 180.0      # 한 구간 제한시간 [시뮬레이션 초] (VM 이 느려도 sim time 기준이라 공정)
+  max_retries: 1             # 실패/시간초과 시 코스트맵 초기화 후 재시도 횟수
+  dwell_time_s: 2.0          # 거점 도착 후 하역 대기 [시뮬레이션 초]
+  start: {x: 0.0, y: 0.0, yaw: 0.0}   # 레이아웃의 '@' = 스폰 위치 = 지도 원점
+
+  battery:
+    capacity_m: 30.0         # 완충 시 주행 가능 거리 [m] (가상 배터리)
+    reserve_ratio: 0.2       # 20 % 아래로는 내려가지 않게 계획
+    charge_time_s: 10.0      # 충전 시간 [시뮬레이션 초]
+
+  station_names:             # 로그/그래프 표시용 이름
+    A: 회의실
+    L: 실험실
+    B: 연구실
+    C: 창고
+    D: 사무실
+    H: 충전소
+
+  orders:                    # priority: 1 긴급 / 2 보통 / 3 여유
+    - {id: 1, station: D, priority: 2, label: 택배 상자}
+    - {id: 2, station: A, priority: 1, label: 회의 자료}
+    - {id: 3, station: B, priority: 2, label: 커피}
+    - {id: 4, station: C, priority: 3, label: 비품}
+    - {id: 5, station: L, priority: 1, label: 시약}
+    - {id: 6, station: D, priority: 3, label: 우편}
