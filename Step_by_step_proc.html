@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROS2_Nav2_Mission_Lab — 따라하기 (Step by Step)</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#5b6475; --line:#e3e6ec;
+    --brand:#1f6fe0; --brand-soft:#e8f0fd; --ok:#1e8a4c; --ok-soft:#e6f5ec;
+    --warn:#b4570b; --warn-soft:#fdf1e4; --code:#0f1722; --code-ink:#dbe6f5;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:"Pretendard","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+       line-height:1.7;font-size:16px}
+  header{background:#14233d;color:#fff;padding:28px 24px 22px}
+  header .wrap{max-width:1180px;margin:0 auto}
+  header h1{margin:0 0 6px;font-size:26px;letter-spacing:-.3px}
+  header p{margin:0;color:#c4d2ea}
+  header a{color:#9cc2ff}
+  .progress{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+  .progress .wrap{max-width:1180px;margin:0 auto;padding:10px 24px;display:flex;gap:14px;align-items:center}
+  .bar{flex:1;height:10px;background:#e9edf3;border-radius:6px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+  .progress small{color:var(--muted);white-space:nowrap}
+  .progress button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 10px;cursor:pointer;color:var(--muted)}
+  .layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:250px 1fr;gap:28px;padding:24px}
+  nav{position:sticky;top:60px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px}
+  nav ol{list-style:none;margin:0;padding:0}
+  nav li a{display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:6px;color:var(--ink);text-decoration:none}
+  nav li a:hover{background:var(--brand-soft)}
+  nav li a .dot{width:18px;height:18px;border-radius:50%;border:2px solid #b9c2d0;flex:none;font-size:11px;display:grid;place-items:center;color:#fff}
+  nav li.done a .dot{background:var(--ok);border-color:var(--ok)}
+  nav li.done a .dot::after{content:"✓"}
+  nav .group{margin:14px 10px 4px;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.5px}
+  main section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 26px;margin-bottom:22px;scroll-margin-top:70px}
+  section h2{margin:0 0 4px;font-size:21px;display:flex;gap:10px;align-items:center}
+  section h2 .num{background:var(--brand);color:#fff;border-radius:8px;padding:0 10px;font-size:15px}
+  section .goal{color:var(--muted);margin:0 0 12px}
+  section h3{font-size:16px;margin:18px 0 6px}
+  .term{display:inline-block;background:#20324f;color:#fff;font-size:12px;border-radius:5px;padding:1px 8px;margin-right:6px;font-weight:700}
+  .code{position:relative;background:var(--code);color:var(--code-ink);border-radius:8px;margin:8px 0 12px;
+        font-family:"D2Coding","Consolas","Menlo",monospace;font-size:14px}
+  .code pre{margin:0;padding:14px 16px;overflow:auto;white-space:pre}
+  .code .cmt{color:#7f93b2}
+  .code button{position:absolute;top:8px;right:8px;background:#2b3d5c;color:#dbe6f5;border:0;border-radius:5px;padding:3px 10px;cursor:pointer;font-size:12px}
+  .code button:hover{background:#3a5280}
+  .code button.copied{background:var(--ok)}
+  .box{border-radius:8px;padding:10px 14px;margin:10px 0;font-size:15px}
+  .box > b:first-child{display:block;margin-bottom:2px}
+  .ok{background:var(--ok-soft);border:1px solid #bfe3cd}
+  .warn{background:var(--warn-soft);border:1px solid #f2d2ad}
+  .info{background:var(--brand-soft);border:1px solid #c9dafa}
+  .box pre{margin:6px 0 0;font-family:"D2Coding","Consolas",monospace;font-size:13px;white-space:pre-wrap;color:#2b3340}
+  code{font-family:"D2Coding","Consolas","Menlo",monospace;background:#eef1f6;border-radius:4px;padding:1px 5px;font-size:14px}
+  table{border-collapse:collapse;width:100%;margin:8px 0 12px;font-size:14.5px}
+  th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+  th{background:#f2f4f8}
+  kbd{border:1px solid #c3c9d4;border-bottom-width:2px;border-radius:4px;padding:0 6px;background:#fff;font-size:13px;font-family:inherit}
+  img{max-width:100%;border:1px solid var(--line);border-radius:8px;margin:6px 0}
+  .done-row{display:flex;justify-content:flex-end;margin-top:14px}
+  .done-row label{display:flex;gap:8px;align-items:center;cursor:pointer;background:#f2f4f8;border-radius:8px;padding:6px 14px;font-weight:700;color:var(--muted)}
+  .done-row input{width:18px;height:18px;accent-color:var(--ok)}
+  section.is-done .done-row label{background:var(--ok-soft);color:var(--ok)}
+  .keys{display:grid;grid-template-columns:repeat(3,42px);gap:4px;margin:6px 0 10px}
+  .keys span{border:1px solid #c3c9d4;border-radius:6px;text-align:center;padding:4px 0;background:#fff;font-weight:700}
+  .keys span.hi{background:var(--brand-soft);border-color:var(--brand)}
+  footer{max-width:1180px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:14px}
+  @media (max-width:860px){.layout{grid-template-columns:1fr}nav{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>ROS2_Nav2_Mission_Lab 따라하기</h1>
+  <p>TurtleBot3 + Nav2 사무실 배달 로봇 실습을 처음부터 끝까지 한 단계씩 따라 하는 안내서입니다 ·
+     저장소: <a href="https://github.com/seejokim1/ROS2_Nav2_Mission_Lab">github.com/seejokim1/ROS2_Nav2_Mission_Lab</a></p>
+</div></header>
+
+<div class="progress"><div class="wrap">
+  <div class="bar"><i id="barFill"></i></div>
+  <small id="barText">0 / 0 단계 완료</small>
+  <button id="resetBtn" title="완료 표시를 모두 지웁니다">초기화</button>
+</div></div>
+
+<div class="layout">
+<nav><ol id="toc"></ol></nav>
+<main>
+
+<section data-step data-group="준비">
+  <h2><span class="num">0</span>시작 전에 확인하기</h2>
+  <p class="goal">이 실습을 하려면 아래 환경이 필요합니다.</p>
+  <table>
+    <tr><th>항목</th><th>필요한 것</th></tr>
+    <tr><td>운영체제</td><td>Ubuntu 24.04 (VirtualBox 가상머신이어도 됩니다)</td></tr>
+    <tr><td>ROS 2</td><td>Jazzy 설치 완료 — 아직이라면 <a href="https://github.com/seejokim1/ROS2_Begin">ROS2_Begin</a> 의 설치 편을 먼저 따라 하세요</td></tr>
+    <tr><td>가상머신 사양</td><td>메모리 8 GB 이상, CPU 4개 이상 권장 (Gazebo가 무겁습니다)</td></tr>
+  </table>
+  <h3>용어 3개만 알고 가기</h3>
+  <table>
+    <tr><th>용어</th><th>뜻</th></tr>
+    <tr><td><b>SLAM</b></td><td>로봇이 돌아다니며 <b>지도를 그리는 것</b> (이 실습에서는 slam_toolbox 사용)</td></tr>
+    <tr><td><b>Nav2</b></td><td>지도 위에서 목표점까지 <b>스스로 길을 찾아 가는</b> ROS 2 내비게이션 프로그램 묶음</td></tr>
+    <tr><td><b>워크스페이스</b></td><td>내가 만든/받은 ROS 패키지를 모아 두고 빌드하는 폴더 (여기서는 <code>~/nav_lab_ws</code>)</td></tr>
+  </table>
+  <h3>터미널 여는 법</h3>
+  <p><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd> 를 누르면 새 터미널이 열립니다. 이 안내서에서 <span class="term">터미널 1</span> <span class="term">터미널 2</span> 처럼 표시하면 <b>서로 다른 터미널 창</b>을 뜻합니다.</p>
+  <div class="box info"><b>💡 명령어 복사 요령</b>회색 상자 오른쪽 위 <b>복사</b> 버튼을 누른 뒤, 터미널에서 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> 로 붙여 넣으세요. (터미널에서는 <kbd>Ctrl</kbd>+<kbd>V</kbd> 가 안 됩니다.)</div>
+  <h3>ROS 2가 잘 설치되어 있는지 확인</h3>
+  <div class="code"><pre>source /opt/ros/jazzy/setup.bash
+ros2 --help | head -3</pre></div>
+  <div class="box ok"><b>✅ 이렇게 보이면 성공</b><code>usage: ros2 ...</code> 로 시작하는 도움말이 출력됩니다.</div>
+  <div class="box warn"><b>⚠️ <code>ros2: command not found</code> 가 나오면</b>ROS 2 Jazzy 가 설치되지 않은 것입니다. ROS2_Begin 의 설치 과정을 먼저 끝내세요.</div>
+</section>
+
+<section data-step data-group="준비">
+  <h2><span class="num">1</span>필요한 패키지 설치</h2>
+  <p class="goal">Nav2, SLAM, 키보드 조종, 그래프용 파이썬 라이브러리, 한글 폰트를 한 번에 설치합니다. (5~15분)</p>
+  <div class="code"><pre>sudo apt update
+sudo apt install -y ros-jazzy-navigation2 ros-jazzy-nav2-bringup ros-jazzy-nav2-minimal-tb3-sim \
+  ros-jazzy-slam-toolbox ros-jazzy-teleop-twist-keyboard \
+  python3-matplotlib python3-yaml python3-numpy python3-pytest \
+  python3-colcon-common-extensions git fonts-nanum</pre></div>
+  <p>비밀번호를 물으면 우분투 로그인 비밀번호를 입력합니다. (입력해도 화면에 아무것도 안 보이는 것이 정상입니다.)</p>
+  <div class="box ok"><b>✅ 성공</b>마지막 줄에 오류(<code>E:</code>) 없이 프롬프트(<code>$</code>)로 돌아오면 됩니다.</div>
+  <div class="box warn"><b>⚠️ <code>Unable to locate package ros-jazzy-...</code></b>ROS 2 저장소가 등록되지 않았습니다. ROS 2 설치 과정의 “apt 저장소 추가” 단계를 다시 확인하세요.</div>
+</section>
+
+<section data-step data-group="준비">
+  <h2><span class="num">2</span>워크스페이스 만들고 저장소 받기</h2>
+  <p class="goal">GitHub 에서 실습 코드를 내 컴퓨터로 내려받습니다.</p>
+  <div class="code"><pre>mkdir -p ~/nav_lab_ws/src
+cd ~/nav_lab_ws/src
+git clone https://github.com/seejokim1/ROS2_Nav2_Mission_Lab.git
+ls ROS2_Nav2_Mission_Lab</pre></div>
+  <div class="box ok"><b>✅ 이렇게 보이면 성공</b><pre>LICENSE  README.md  Step_by_step_proc.html  docs  tb3_mission_lab</pre></div>
+  <h3>폴더 구조 한눈에 보기</h3>
+  <div class="code"><pre>~/nav_lab_ws/                       <span class="cmt"># 워크스페이스</span>
+└── src/ROS2_Nav2_Mission_Lab/
+    └── tb3_mission_lab/            <span class="cmt"># ← ROS 2 패키지 (앞으로 자주 들어올 폴더)</span>
+        ├── layouts/office.txt      <span class="cmt"># 월드 설계도 (텍스트 그림)</span>
+        ├── worlds/                 <span class="cmt"># Gazebo 월드 (.sdf)</span>
+        ├── maps/                   <span class="cmt"># 지도 (.yaml + .pgm)</span>
+        ├── config/                 <span class="cmt"># 거점 좌표, 미션 설정</span>
+        ├── launch/                 <span class="cmt"># 실행 스크립트</span>
+        └── tb3_mission_lab/        <span class="cmt"># 파이썬 소스 코드</span></pre></div>
+</section>
+
+<section data-step data-group="준비">
+  <h2><span class="num">3</span>빌드하고 환경 불러오기</h2>
+  <p class="goal">패키지를 빌드해서 <code>ros2 run tb3_mission_lab ...</code> 명령을 쓸 수 있게 만듭니다.</p>
+  <div class="code"><pre>cd ~/nav_lab_ws
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install --packages-select tb3_mission_lab
+source install/setup.bash</pre></div>
+  <div class="box ok"><b>✅ 이렇게 보이면 성공</b><pre>Finished &lt;&lt;&lt; tb3_mission_lab [x.xs]
+Summary: 1 package finished</pre></div>
+  <h3>매번 source 하기 귀찮다면 (권장)</h3>
+  <p>새 터미널을 열 때마다 자동으로 환경을 불러오도록 <code>~/.bashrc</code> 에 추가합니다. <b>한 번만</b> 실행하세요.</p>
+  <div class="code"><pre>echo "source /opt/ros/jazzy/setup.bash" &gt;&gt; ~/.bashrc
+echo "source ~/nav_lab_ws/install/setup.bash" &gt;&gt; ~/.bashrc
+source ~/.bashrc</pre></div>
+  <div class="box info"><b>💡 기억할 규칙</b>새 터미널을 열었는데 <code>Package 'tb3_mission_lab' not found</code> 가 나오면 → <code>source ~/nav_lab_ws/install/setup.bash</code> 를 안 한 것입니다.</div>
+</section>
+
+<section data-step data-group="준비">
+  <h2><span class="num">4</span>코드가 정상인지 테스트 (ROS 없이)</h2>
+  <p class="goal">시뮬레이터를 띄우기 전에, 순서 결정·배터리·지도 변환 로직이 잘 동작하는지 단위 테스트로 확인합니다.</p>
+  <div class="code"><pre>cd ~/nav_lab_ws/src/ROS2_Nav2_Mission_Lab/tb3_mission_lab
+python3 -m pytest test -q</pre></div>
+  <div class="box ok"><b>✅ 이렇게 보이면 성공</b><pre>..........                                    [100%]
+10 passed in 0.3s</pre></div>
+</section>
+
+<section data-step data-group="월드와 계획">
+  <h2><span class="num">5</span>월드 설계도 보기 &amp; 다시 만들기</h2>
+  <p class="goal">텍스트 그림 한 장으로 Gazebo 월드·거점 좌표·정답 지도를 자동으로 만듭니다.</p>
+  <div class="code"><pre>cd ~/nav_lab_ws/src/ROS2_Nav2_Mission_Lab/tb3_mission_lab
+cat layouts/office.txt</pre></div>
+  <table>
+    <tr><th>기호</th><th>의미</th><th>기호</th><th>의미</th></tr>
+    <tr><td><code>#</code></td><td>벽 (1칸 = 0.5 m)</td><td><code>@</code></td><td>로봇 출발점 = 지도 원점 (딱 1개)</td></tr>
+    <tr><td><code>X</code></td><td>상자 장애물</td><td><code>A</code>~<code>Z</code></td><td>배달 거점 (H = 충전소)</td></tr>
+    <tr><td><code>o</code></td><td>원기둥 장애물</td><td><code>.</code></td><td>빈 공간</td></tr>
+  </table>
+  <div class="code"><pre>ros2 run tb3_mission_lab world_builder layouts/office.txt --name office</pre></div>
+  <div class="box ok"><b>✅ 이렇게 보이면 성공</b><pre>[world_builder] office: 11.0 m x 9.0 m, 벽 블록 18개, 거점 6개
+  ...
+  거점별 최소 여유거리[m]: {'A': 1.07, 'B': 1.07, 'C': 1.25, 'D': 0.9, 'H': 0.75, 'L': 0.9}</pre></div>
+  <p>만들어진 미리보기 그림을 열어 보세요: <code>xdg-open maps/office_preview.png</code></p>
+  <img src="docs/images/office_preview.png" alt="사무실 월드 미리보기: 방 5개, 거점 A·L·B·C·D와 충전소 H">
+  <div class="box info"><b>💡 처음에는 설계도를 고치지 말고</b> 저장소에 들어 있는 그대로 끝까지 한 번 따라 하세요. 나만의 레이아웃은 13단계 과제에서 만듭니다.</div>
+</section>
+
+<section data-step data-group="월드와 계획">
+  <h2><span class="num">6</span>배달 계획 미리보기 (ROS 없이)</h2>
+  <p class="goal">로봇을 움직이기 전에, 4가지 전략으로 주문 6건을 처리하면 각각 몇 m 를 달리는지 계산해 봅니다.</p>
+  <div class="code"><pre>ros2 run tb3_mission_lab plan_preview --map maps/office_gt.yaml \
+  --stations config/office_stations.yaml --mission config/mission.yaml --png plan.png
+xdg-open plan.png</pre></div>
+  <div class="box ok"><b>✅ 이렇게 보이면 성공</b><pre>전략             총 거리[m]    충전   방문 순서
+fixed            73.49     3   @ → D → A → H⚡ → B → H⚡ → C → L → H⚡ → D → H
+nearest          49.20     2   @ → L → B → H⚡ → A → C → H⚡ → D → D → H
+priority         72.59     3   @ → L → A → H⚡ → D → H⚡ → B → H⚡ → C → D → H
+best             47.97     2   @ → L → B → H⚡ → A → D → D → H⚡ → C → H</pre></div>
+  <table>
+    <tr><th>전략</th><th>규칙</th></tr>
+    <tr><td><code>fixed</code></td><td>mission.yaml 에 적힌 순서 그대로</td></tr>
+    <tr><td><code>nearest</code></td><td>지금 위치에서 가장 가까운 주문부터</td></tr>
+    <tr><td><code>priority</code></td><td>긴급(1) → 보통(2) → 여유(3), 같은 등급끼리는 가까운 순</td></tr>
+    <tr><td><code>best</code></td><td>가능한 모든 순서를 다 계산해서 가장 짧은 것 (외판원 문제)</td></tr>
+  </table>
+  <img src="docs/images/plan_preview.png" alt="전략별 예상 경로 그림">
+  <p>⚡ 는 가상 배터리가 부족해서 충전소(H)에 들른다는 뜻입니다. 배터리 용량은 <code>config/mission.yaml</code> 의 <code>capacity_m</code> 입니다.</p>
+</section>
+
+<section data-step data-group="SLAM 지도">
+  <h2><span class="num">7</span>SLAM 실행 — Gazebo 와 RViz 띄우기</h2>
+  <p class="goal">사무실 월드에 로봇을 띄우고, 지도를 그리는 SLAM 을 켭니다.</p>
+  <div class="box warn"><b>⚠️ 시작 전에 이전 시뮬레이션 정리</b>전에 띄운 Gazebo 가 남아 있으면 로봇이 두 대 생기거나 오류가 납니다.
+    <div class="code"><pre>pkill -f gz; pkill -f ros2</pre></div></div>
+  <p><span class="term">터미널 1</span></p>
+  <div class="code"><pre>ros2 launch tb3_mission_lab slam.launch.py</pre></div>
+  <div class="box ok"><b>✅ 이렇게 보이면 성공</b>잠시(가상머신에서는 1~2분) 후 <b>Gazebo</b>(3D 사무실과 로봇)와 <b>RViz</b>(로봇 주변에 지도가 조금씩 그려지는 창) 두 창이 뜹니다.</div>
+  <div class="box warn"><b>⚠️ Gazebo 화면이 까맣거나 매우 느리면</b>가상머신 그래픽 성능 문제입니다. Gazebo 창 오른쪽 아래 % (실시간 비율)가 20 % 근처여도 실습은 됩니다. 너무 느리면 <code>ros2 launch tb3_mission_lab slam.launch.py headless:=True</code> 로 Gazebo 창을 끄고 RViz 만 보세요.</div>
+</section>
+
+<section data-step data-group="SLAM 지도">
+  <h2><span class="num">8</span>키보드로 로봇을 몰며 지도 그리기</h2>
+  <p class="goal">모든 방을 골고루 돌아다니며 벽을 라이다로 스캔합니다.</p>
+  <p><span class="term">터미널 2</span> (새 터미널)</p>
+  <div class="code"><pre>ros2 run teleop_twist_keyboard teleop_twist_keyboard</pre></div>
+  <p><b>이 터미널을 클릭해서 선택된 상태</b>에서 키를 눌러야 로봇이 움직입니다.</p>
+  <div class="keys"><span>u</span><span class="hi">i</span><span>o</span><span class="hi">j</span><span class="hi">k</span><span class="hi">l</span><span>m</span><span class="hi">,</span><span>.</span></div>
+  <table>
+    <tr><th>키</th><th>동작</th></tr>
+    <tr><td><kbd>i</kbd> / <kbd>,</kbd></td><td>앞으로 / 뒤로</td></tr>
+    <tr><td><kbd>j</kbd> / <kbd>l</kbd></td><td>왼쪽 / 오른쪽 제자리 회전</td></tr>
+    <tr><td><kbd>k</kbd></td><td>정지</td></tr>
+    <tr><td><kbd>z</kbd> / <kbd>x</kbd></td><td>속도 줄이기 / 늘리기 (처음엔 <kbd>z</kbd> 를 몇 번 눌러 천천히)</td></tr>
+  </table>
+  <div class="box info"><b>💡 지도 잘 그리는 요령</b>① 천천히 ② 방마다 문 안으로 들어가 한 바퀴 돌기 ③ RViz 에서 회색(미탐사) 부분이 남지 않을 때까지. 순서 예: 복도 → A방 → L방 → B방 → D방 → C방 → 출발점.</div>
+</section>
+
+<section data-step data-group="SLAM 지도">
+  <h2><span class="num">9</span>지도 저장하고 다시 빌드</h2>
+  <p class="goal">완성된 지도를 <code>office_slam</code> 이라는 이름으로 저장합니다. (이 이름이어야 다음 단계에서 자동으로 쓰입니다.)</p>
+  <p><span class="term">터미널 3</span> (새 터미널, 터미널 1·2 는 그대로 둔 채로)</p>
+  <div class="code"><pre>cd ~/nav_lab_ws/src/ROS2_Nav2_Mission_Lab/tb3_mission_lab/maps
+ros2 run nav2_map_server map_saver_cli -f office_slam
+ls office_slam.*</pre></div>
+  <div class="box ok"><b>✅ 이렇게 보이면 성공</b><pre>office_slam.pgm  office_slam.yaml</pre></div>
+  <p>새 파일이 생겼으니 <b>빌드를 한 번 더</b> 해야 ROS 가 찾을 수 있습니다.</p>
+  <div class="code"><pre>cd ~/nav_lab_ws
+colcon build --symlink-install --packages-select tb3_mission_lab
+source install/setup.bash</pre></div>
+  <p>저장이 끝났으면 터미널 1·2 에서 <kbd>Ctrl</kbd>+<kbd>C</kbd> 로 SLAM 과 키보드 조종을 끕니다.</p>
+</section>
+
+<section data-step data-group="SLAM 지도">
+  <h2><span class="num">10</span>내 지도 채점하기</h2>
+  <p class="goal">내가 만든 SLAM 지도를 정답 지도와 비교해 점수로 확인합니다.</p>
+  <div class="code"><pre>cd ~/nav_lab_ws/src/ROS2_Nav2_Mission_Lab/tb3_mission_lab
+ros2 run tb3_mission_lab map_compare maps/office_slam.yaml maps/office_gt.yaml \
+  --tol 0.05 --align --png maps/slam_eval.png
+xdg-open maps/slam_eval.png</pre></div>
+  <div class="box ok"><b>✅ 출력 예 (숫자는 사람마다 다름)</b><pre>[map_compare] tol = 0.05 m
+  정렬 없음  : P=0.93  R=0.97  F1=0.95  coverage=0.96  free_err=0.0002
+  최적 정렬  : dx=-0.05 m, dy=+0.00 m, dθ=+0.0°
+  정렬 후    : P=0.98  R=0.99  F1=0.99  coverage=0.96  free_err=0.0000</pre></div>
+  <table>
+    <tr><th>지표</th><th>쉽게 말하면</th><th>좋은 값</th></tr>
+    <tr><td>P (precision)</td><td>내가 그린 벽이 진짜 벽인가?</td><td>0.9 이상</td></tr>
+    <tr><td>R (recall)</td><td>진짜 벽을 빠뜨리지 않고 그렸나?</td><td>0.9 이상</td></tr>
+    <tr><td>F1</td><td>P 와 R 의 종합 점수</td><td>0.9 이상</td></tr>
+    <tr><td>coverage</td><td>갈 수 있는 바닥을 얼마나 탐사했나?</td><td>0.95 이상</td></tr>
+    <tr><td>free_err</td><td>장애물을 빈 곳으로 잘못 그린 비율 (충돌 위험)</td><td>0 에 가깝게</td></tr>
+  </table>
+  <p>그림에서 <span style="color:#1aa64a">초록</span> = 맞게 그린 벽, <span style="color:#e52626">빨강</span> = 헛그린 벽, <span style="color:#2659f2">파랑</span> = 놓친 벽, <span style="background:#fff3b3">연노랑</span> = 탐사 안 한 곳입니다.</p>
+  <div class="box warn"><b>⚠️ coverage 가 낮으면</b>8단계로 돌아가 노란 부분(탐사 못 한 방)을 더 돌고 다시 저장하세요.</div>
+</section>
+
+<section data-step data-group="배달 미션">
+  <h2><span class="num">11</span>내비게이션 실행 (Nav2)</h2>
+  <p class="goal">저장한 지도 위에서 로봇이 스스로 길을 찾을 준비를 합니다.</p>
+  <div class="code"><pre>pkill -f gz; pkill -f ros2     <span class="cmt"># 이전 실행 정리</span></pre></div>
+  <p><span class="term">터미널 1</span></p>
+  <div class="code"><pre>ros2 launch tb3_mission_lab nav.launch.py</pre></div>
+  <p>터미널 출력 앞부분에서 어떤 지도를 쓰는지 확인하세요.</p>
+  <div class="box ok"><b>✅ 이렇게 보이면 성공</b><pre>[tb3_mission_lab] map    = .../maps/office_slam.yaml</pre>
+    (<code>office_slam.yaml</code> 이 없으면 정답 지도 <code>office_gt.yaml</code> 이 대신 쓰입니다.)<br>
+    RViz 에 지도와, 장애물 주위로 보라·하늘색 띠(코스트맵)가 보입니다.</div>
+  <div class="box info"><b>💡 직접 한 번 움직여 보기 (선택)</b>RViz 위쪽 <b>Nav2 Goal</b> 버튼을 누르고 지도 위 아무 빈 곳을 클릭-드래그(방향)하면 로봇이 그곳으로 갑니다. 로봇 위치가 지도와 어긋나 보이면 <b>2D Pose Estimate</b> 로 출발점(지도 원점, 오른쪽을 바라봄)을 다시 찍어 주세요.</div>
+</section>
+
+<section data-step data-group="배달 미션">
+  <h2><span class="num">12</span>배달 미션 실행</h2>
+  <p class="goal">로봇이 주문 6건을 전략에 따라 배달하고, 배터리가 부족하면 충전소에 들릅니다.</p>
+  <p><span class="term">터미널 2</span> (Gazebo·RViz 가 완전히 뜬 뒤)</p>
+  <div class="code"><pre>ros2 run tb3_mission_lab delivery_node --ros-args -p use_sim_time:=true -p strategy:=nearest</pre></div>
+  <div class="box ok"><b>✅ 이렇게 진행되면 성공</b><pre>Nav2 활성화 대기 중...
+경로 길이 표 계산 중 (전략: nearest) ...
+[예상 계획] 총 49.x m
+    1. [배달] 시작점 → L(실험실)  ...
+[1] 주문 #5 "시약" → L(실험실) (우선순위 1, 남은 주문 5)
+    → L(실험실) 남은 2.41 m | sim   5.0 s | 복구 0회
+    ✅ SUCCEEDED  계획 2.70 m / 실제 2.95 m / 18.3 s / 배터리 90%
+...
+미션 종료 [nearest]  배달 성공 6/6  총 주행 5x.x m (예상 49.x m)  sim 시간 xxx s
+결과 저장: /home/사용자/mission_reports/office_delivery_nearest_..._legs.csv</pre></div>
+  <h3>주행 중 새 주문 넣어 보기 (선택)</h3>
+  <p><span class="term">터미널 3</span> — <code>거점:우선순위</code> 형식</p>
+  <div class="code"><pre>ros2 topic pub --once /delivery_order std_msgs/String "{data: 'B:1'}"</pre></div>
+  <p>터미널 2 에 <code>[새 주문] #7 → B(연구실) (우선순위 1)</code> 이 뜨고, 다음 순서를 정할 때 포함됩니다.</p>
+  <h3>전략 4개 모두 돌려 보기</h3>
+  <p>미션이 끝나면 <code>strategy:=</code> 만 바꿔 다시 실행합니다. (매번 11단계부터 새로 띄우면 출발 위치가 같아 비교가 공정합니다.)</p>
+  <div class="code"><pre>ros2 run tb3_mission_lab delivery_node --ros-args -p use_sim_time:=true -p strategy:=fixed
+ros2 run tb3_mission_lab delivery_node --ros-args -p use_sim_time:=true -p strategy:=priority
+ros2 run tb3_mission_lab delivery_node --ros-args -p use_sim_time:=true -p strategy:=best</pre></div>
+  <div class="box warn"><b>⚠️ <code>⏱ 제한시간 180 s 초과 → 취소</code> 가 자주 나오면</b>로봇이 막혀 있거나 위치를 잃은 것입니다. RViz 에서 로봇 위치를 확인하고 2D Pose Estimate 로 다시 맞추세요. 제한시간은 <code>config/mission.yaml</code> 의 <code>goal_timeout_s</code> 입니다 (시뮬레이션 시간 기준이라 PC가 느려도 공정합니다).</div>
+</section>
+
+<section data-step data-group="배달 미션">
+  <h2><span class="num">13</span>결과 분석</h2>
+  <p class="goal">CSV 로 저장된 결과를 그래프로 그리고 전략끼리 비교합니다.</p>
+  <h3>한 번의 실행 분석</h3>
+  <div class="code"><pre>cd ~/nav_lab_ws/src/ROS2_Nav2_Mission_Lab/tb3_mission_lab
+ls ~/mission_reports/
+ros2 run tb3_mission_lab plot_report ~/mission_reports/office_delivery_nearest_*_legs.csv \
+  --map maps/office_gt.yaml --stations config/office_stations.yaml</pre></div>
+  <p>같은 폴더에 <code>..._report.png</code> 가 생깁니다: 왼쪽은 지도 위 실제 궤적(색 = 시간), 오른쪽은 구간별 <b>계획 거리 vs 실제 거리</b>와 소요 시간입니다.</p>
+  <div class="box info"><b>💡 nearest_*_legs.csv 가 여러 개라면</b> <kbd>Tab</kbd> 키로 파일 이름을 자동 완성해 하나만 골라 주세요.</div>
+  <h3>4가지 전략 비교</h3>
+  <div class="code"><pre>ros2 run tb3_mission_lab plot_report ~/mission_reports/*_legs.csv --compare
+xdg-open compare_strategies.png</pre></div>
+  <div class="box ok"><b>✅ 출력 예</b><pre>실행              성공     계획[m]     실제[m]     시간[s]    충전
+best          6/6       48.0      52.9     313.8     2
+fixed         6/6       73.5      80.8     474.9     3
+...</pre></div>
+</section>
+
+<section data-step data-group="과제">
+  <h2><span class="num">14</span>과제 — 나만의 실험</h2>
+  <p class="goal">아래 중 2개 이상을 골라 결과 그래프와 함께 보고서로 정리하세요.</p>
+  <table>
+    <tr><th>#</th><th>과제</th><th>힌트</th></tr>
+    <tr><td>1</td><td><b>나만의 월드</b>: 방을 추가하거나 문 폭을 바꾼 레이아웃을 만들고 실습 전체를 다시 수행</td>
+        <td><code>cp layouts/office.txt layouts/my_office.txt</code> 수정 →
+            <code>world_builder layouts/my_office.txt --name my_office</code> →
+            <code>slam.launch.py world:=my_office_world.sdf</code></td></tr>
+    <tr><td>2</td><td><b>SLAM 품질 실험</b>: 천천히 꼼꼼히 vs 빠르게 대충 만든 지도의 F1·coverage 비교</td>
+        <td>지도 이름을 다르게 저장 (<code>-f office_slam_fast</code>)</td></tr>
+    <tr><td>3</td><td><b>허용오차 곡선</b>: <code>--tol</code> 0.05 / 0.10 / 0.20 에 따른 F1 변화와 지도 해상도(0.05 m)의 관계</td>
+        <td>표를 만들어 그래프로</td></tr>
+    <tr><td>4</td><td><b>전략 비교</b>: 4전략의 예상 거리 / 실제 거리 / 시간 / 충전 횟수 표, 실제가 예상보다 몇 % 긴지와 그 이유</td>
+        <td>13단계 비교 그림</td></tr>
+    <tr><td>5</td><td><b>배터리 실험</b>: <code>capacity_m</code> 를 20 / 30 / 60 으로 바꿔 충전 횟수와 총 거리 변화</td>
+        <td>먼저 6단계 plan_preview 로 예측 → 실제와 비교</td></tr>
+    <tr><td>6</td><td><b>Nav2 튜닝</b>: inflation_radius, 최대 속도를 바꿔 같은 미션 반복</td>
+        <td><code>cp /opt/ros/jazzy/share/nav2_bringup/params/nav2_params.yaml ~/nav_lab_params.yaml</code> 수정 →
+            <code>nav.launch.py params_file:=$HOME/nav_lab_params.yaml</code></td></tr>
+    <tr><td>7</td><td><b>코딩 도전</b>: <code>best</code> 전략이 배터리 충전까지 고려하도록 <code>mission_core.choose_next()</code> 개선</td>
+        <td>고친 뒤 <code>python3 -m pytest test -q</code> 로 확인</td></tr>
+  </table>
+</section>
+
+<section data-step data-group="과제">
+  <h2><span class="num">15</span>막혔을 때 (문제 해결)</h2>
+  <table>
+    <tr><th>증상</th><th>해결</th></tr>
+    <tr><td><code>Package 'tb3_mission_lab' not found</code></td><td><code>source ~/nav_lab_ws/install/setup.bash</code> (3단계)</td></tr>
+    <tr><td>새로 저장한 지도/월드를 못 찾음</td><td>파일을 추가한 뒤 <code>colcon build</code> 다시 (9단계)</td></tr>
+    <tr><td>로봇이 두 대 / 이상한 오류</td><td><code>pkill -f gz; pkill -f ros2</code> 후 다시 실행</td></tr>
+    <tr><td>키보드를 눌러도 로봇이 안 움직임</td><td>teleop 터미널을 마우스로 클릭해 선택한 뒤 키 입력</td></tr>
+    <tr><td>로봇이 매우 느림</td><td>가상머신 성능 문제 — <code>headless:=True</code> 로 Gazebo 창 끄기, VM 에 CPU/메모리 더 할당</td></tr>
+    <tr><td><code>Goal was rejected</code> / 경로 계획 실패</td><td>거점이 벽에 너무 가까움 — world_builder 경고 확인, 거점 위치 옮기기</td></tr>
+    <tr><td>RViz 에서 로봇 위치가 지도와 어긋남</td><td>RViz 의 <b>2D Pose Estimate</b> 로 실제 위치를 다시 찍기</td></tr>
+    <tr><td>그래프의 한글이 네모(□)로 나옴</td><td><code>sudo apt install fonts-nanum &amp;&amp; rm -rf ~/.cache/matplotlib</code></td></tr>
+  </table>
+  <p>자세한 설명은 저장소의 <a href="https://github.com/seejokim1/ROS2_Nav2_Mission_Lab#readme">README</a> 를 참고하세요.</p>
+</section>
+
+</main>
+</div>
+<footer>ROS2_Nav2_Mission_Lab · ROS 2 Jazzy · Gazebo Harmonic · TurtleBot3 Waffle · Nav2</footer>
+
+<script>
+(function(){
+  // 복사 버튼
+  document.querySelectorAll('.code').forEach(function(box){
+    var btn=document.createElement('button'); btn.type='button'; btn.textContent='복사';
+    btn.addEventListener('click',function(){
+      var pre=box.querySelector('pre').cloneNode(true);
+      pre.querySelectorAll('.cmt').forEach(function(c){c.remove();});
+      var text=pre.textContent.replace(/[ \t]+$/gm,'').replace(/\n+$/,'');
+      var done=function(){btn.textContent='복사됨 ✓';btn.classList.add('copied');
+        setTimeout(function(){btn.textContent='복사';btn.classList.remove('copied');},1500);};
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done,function(){fallback(text);done();});
+      }else{fallback(text);done();}
+    });
+    box.appendChild(btn);
+  });
+  function fallback(t){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);
+    ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);}
+
+  // 목차 + 완료 체크 (브라우저에 진행 상황 저장)
+  var KEY='nav2lab_steps_done';
+  var saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){saved={};}
+  var steps=[].slice.call(document.querySelectorAll('section[data-step]'));
+  var toc=document.getElementById('toc'); var lastGroup='';
+  steps.forEach(function(sec,i){
+    var id='step'+i; sec.id=id;
+    var g=sec.getAttribute('data-group');
+    if(g!==lastGroup){var gl=document.createElement('li');gl.className='group';gl.textContent=g;toc.appendChild(gl);lastGroup=g;}
+    var title=sec.querySelector('h2').textContent.replace(/^\d+/,'').trim();
+    var li=document.createElement('li'); li.innerHTML='<a href="#'+id+'"><span class="dot"></span><span>'+i+'. '+title+'</span></a>';
+    toc.appendChild(li);
+    var row=document.createElement('div'); row.className='done-row';
+    row.innerHTML='<label><input type="checkbox"> 이 단계 완료</label>';
+    sec.appendChild(row);
+    var cb=row.querySelector('input');
+    cb.checked=!!saved[id];
+    var apply=function(){sec.classList.toggle('is-done',cb.checked);li.classList.toggle('done',cb.checked);};
+    cb.addEventListener('change',function(){saved[id]=cb.checked;
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){} apply();update();});
+    apply();
+  });
+  function update(){
+    var n=steps.filter(function(s){return s.classList.contains('is-done');}).length;
+    document.getElementById('barFill').style.width=(100*n/steps.length)+'%';
+    document.getElementById('barText').textContent=n+' / '+steps.length+' 단계 완료';
+  }
+  document.getElementById('resetBtn').addEventListener('click',function(){
+    saved={}; try{localStorage.removeItem(KEY);}catch(e){}
+    steps.forEach(function(s){var cb=s.querySelector('.done-row input');cb.checked=false;cb.dispatchEvent(new Event('change'));});
+  });
+  update();
+})();
+</script>
+</body>
+</html>
