@@ -107,17 +107,14 @@ cd ~/nav_lab_ws && colcon build --symlink-install --packages-select tb3_mission_
 ```
 
 가상머신이 느려서 2초 안에 못 받은 경우 대기시간을 늘려서 다시 저장해 보세요.
-가상머신이 느려서 2초 안에 못 받은 경우
-대기시간을 늘려서 다시 저장해 보세요.
+
 ```bash
-cd ~/nav_lab_ws/src/ROS2_Nav2_Mission_Lab/tb3_mission_lab
-ros2 run tb3_mission_lab map_compare maps/office_slam.yaml maps/office_gt.yaml \
-    --tol 0.05 --align --png maps/slam_eval.png
-```
 cd ~/nav_lab_ws/src/ROS2_Nav2_Mission_Lab/tb3_mission_lab/maps
 ros2 run nav2_map_server map_saver_cli -f office_slam \
   --ros-args -p save_map_timeout:=20.0 -p use_sim_time:=true
 ls office_slam.*
+```
+
 
 ## 실습 3. SLAM 지도 정확도 정량 평가
 
