@@ -13,7 +13,7 @@ TurtleBot3 + Nav2(ROS 2 Jazzy, Gazebo Harmonic)로 **"지도를 만들고 → �
 | 실패해도 다음으로 | **시뮬레이션 시간 기준 제한시간**, 코스트맵 초기화 후 재시도, **가상 배터리 → 충전 복귀** |
 | 콘솔 출력만 | 결과를 **CSV로 저장**하고 그래프로 분석, 실행 중 **토픽으로 새 주문** 접수 |
 
-> ### 👉 처음이라면 여기서 시작하세요: [**단계별 따라하기 (Step_by_step_proc.html)**](https://seejokim1.github.io/ROS2_Nav2_Mission_Lab/Step_by_step_proc.html)
+> ### 👉 처음이라면 여기서 시작하세요: [**단계별 따라하기 (Step_by_step_proc.html)**]( https://github.com/seejokim1/ROS2_Nav2_Mission_Lab/Step_by_step_proc.html )
 > 설치부터 SLAM·지도 채점·배달 미션·결과 분석까지 16단계를 복사 버튼과 "이렇게 보이면 성공" 예시로 안내합니다.
 > (링크가 열리지 않으면 [미리보기로 열기](https://htmlpreview.github.io/?https://github.com/seejokim1/ROS2_Nav2_Mission_Lab/blob/main/Step_by_step_proc.html) · 내려받은 저장소에서는 `xdg-open Step_by_step_proc.html`)
 
